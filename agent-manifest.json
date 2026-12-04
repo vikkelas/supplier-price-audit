@@ -1,0 +1,13 @@
+{
+  "brand": "Supplier Price Audit",
+  "networks": [{
+    "name": "supplier-price-audit",
+    "front_man": "price_auditor",
+    "hocon": "./supplier-price-audit.network.json",
+    "description": "Review a supplier CSV before importing it."
+  }],
+  "llm_router": {"base_url": "https://api.otari.ai/api/v1", "byok_router": "https://api.otari.ai/api/v1"},
+  "allowed_peers": [],
+  "peer_policy": {"mode": "closed", "deny_origins": []},
+  "actions": {"version": 1, "module": "./site-actions.js", "agentTools": ["audit_supplier_prices"]}
+}

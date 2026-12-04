@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier Price Audit</title>
+<style>
+  :root{font:16px system-ui;color:#172734;background:#f2f5f4}
+  body{margin:0 auto;max-width:65rem;padding:3rem 1.25rem}
+  h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.05em;margin:0}
+  h2{margin-top:2rem} p{line-height:1.55}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem}
+  label{display:grid;gap:.45rem;font-weight:650} textarea{min-height:12rem;resize:vertical;font:14px monospace}
+  textarea,input,button{padding:.75rem;border-radius:.45rem;border:1px solid #849391}
+  button{background:#145e50;color:white;font:inherit;cursor:pointer}
+  button[type=button]{color:#145e50;background:white}
+  .controls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.65rem;align-items:end}
+  input{width:7rem} #report{overflow:auto} table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:.6rem;border-bottom:1px solid #c6d1cf}
+  #agent-app{background:white;border-radius:.5rem}
+</style>
+<main>
+<h1>Supplier Price Audit</h1>
+<p>Catch import errors and material price changes before updating your catalog.</p>
+<form id="audit">
+  <label>New supplier CSV<textarea name="incoming" required maxlength="200000" placeholder="sku,name,price_rub,stock"></textarea></label>
+  <label>Previous catalog CSV (optional)<textarea name="baseline" maxlength="200000"></textarea></label>
+  <div class="controls">
+    <label>Price alert (%)<input type="number" name="threshold" min="0.1" max="100" step="0.1" value="20"></label>
+    <button>Check prices</button>
+    <button type="button" id="sample">Load sample</button>
+    <button type="button" id="download" hidden>Download clean CSV</button>
+  </div>
+</form>
+<p id="status" role="status"></p>
+<div id="report"></div>
+<h2>Agent</h2>
+<button type="button" id="sample-chat" disabled>Load sample into chat</button>
+<p>Paste CSV directly into chat. Press Shift+Enter for a new line.</p>
+<p id="agent-status" role="status">Loading the agent runtime…</p>
+<div id="agent-app"></div>
+</main>
+<script type="module" src="./page.js"></script>
+</html>
