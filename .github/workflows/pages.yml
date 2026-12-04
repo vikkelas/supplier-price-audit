@@ -1,0 +1,52 @@
+name: Publish demo to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: c670081c4b15610d68901e3ff648e5ae03ad7e6f
+          path: upstream
+      - name: Assemble static site
+        run: |
+          mkdir public
+          cp index.html page.js audit.mjs sample.csv site-actions.js agent-manifest.json supplier-price-audit.network.json links.json public/
+          cp -R upstream/examples/marrow_point_pizza_agentified/runtime public/runtime
+          touch public/.nojekyll
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('public/runtime/ui.js')
+          source = path.read_text()
+          changes = {
+              '.ns-inputbar input{': '.ns-inputbar .ns-input{resize:vertical;',
+              '<input id="ns-input" class="ns-input" placeholder="Type a request…" />': '<textarea id="ns-input" class="ns-input" rows="3" aria-label="Chat message" placeholder="Paste CSV or type a request…"></textarea>',
+              'if (EnterKey.sendsMessage(e)) send();': 'if (!e.shiftKey && EnterKey.sendsMessage(e)) { e.preventDefault(); send(); }',
+          }
+          for old, new in changes.items():
+              if source.count(old) != 1:
+                  raise SystemExit('Upstream runtime does not match the pinned patch')
+              source = source.replace(old, new)
+          path.write_text(source)
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment
